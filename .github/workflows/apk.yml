@@ -1,0 +1,25 @@
+name: Build APK
+on: { push: {}, workflow_dispatch: {} }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: focus-world
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: unzip -q focus-world.zip
+        working-directory: .
+      - run: npm install
+      - run: npx expo install --fix
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease
+        working-directory: focus-world/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focus-world-apk
+          path: focus-world/android/app/build/outputs/apk/release/app-release.apk
